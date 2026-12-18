@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <title>Mr. Penta 綠色發電大賽</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body { font-family: sans-serif; background: #e8f5e9; color: #1b5e20; text-align: center; margin: 0; padding: 20px; }
+    h1 { font-size: 2.5rem; margin-bottom: 10px; }
+    .top-bar { display: flex; justify-content: center; align-items: center; gap: 40px; margin-bottom: 20px; }
+    #qrcode { background: #fff; padding: 12px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .stats { font-size: 1.5rem; text-align: left; }
+    .timer { font-size: 4rem; font-weight: bold; color: #e65100; }
+    button { font-size: 1.1rem; padding: 10px 22px; margin: 4px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+    .btn-start { background: #2e7d32; color: white; }
+    .btn-reset { background: #757575; color: white; }
+    .btn-clear { background: #c62828; color: white; font-size: 0.95rem; }
+    .pin-input { padding: 8px; width: 90px; border-radius: 6px; border: 1px solid #aaa; font-size: 1rem; margin-bottom: 6px; }
+    .board { max-width: 880px; margin: 20px auto; text-align: left; }
+    .row { background: white; margin: 16px 0; padding: 14px 18px; border-radius: 12px; display: flex; align-items: center; gap: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); position: relative; }
+    .rank { font-size: 1.5rem; font-weight: bold; width: 45px; }
+    .name { width: 150px; font-size: 1.2rem; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-wrap { flex: 1; background: #c8e6c9; height: 26px; border-radius: 13px; position: relative; margin-right: 36px; }
+    .bar { height: 100%; background: linear-gradient(90deg, #66bb6a, #2e7d32); width: 0%; border-radius: 13px; transition: width 0.25s linear; position: relative; }
+    .runner { position: absolute; right: -24px; top: 50%; height: 52px; width: auto; pointer-events: none; animation: runBounce 0.35s infinite alternate ease-in-out; }
+    .row:first-child { z-index: 2; background: #fffde7; border: 2px solid #ffd54f; box-shadow: 0 4px 14px rgba(255, 193, 7, 0.35); padding: 18px 18px; }
+    .row:first-child .bar { background: linear-gradient(90deg, #66bb6a, #ffb300); }
+    .row:first-child .runner { right: -30px; height: 64px; filter: drop-shadow(0 0 8px gold); }
+    @keyframes runBounce {
+      from { transform: translateY(-50%) rotate(-4deg); }
+      to   { transform: translateY(-62%) rotate(4deg); }
+    }
+    .score { width: 90px; text-align: right; font-size: 1.2rem; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>⚡ Mr. Penta 特工隊：綠色發電大賽 ⚡</h1>
+  <div class="top-bar">
+    <div id="qrcode"></div>
+    <div class="stats">
+      <div>已就緒特工：<strong id="count">0</strong> 人</div>
+      <div class="timer" id="timer">30s</div>
+      <div>
+        <input id="pin" class="pin-input" type="password" placeholder="PIN (8888)" value="8888" />
+      </div>
+      <button class="btn-start" onclick="sendCmd('start_game')">開始發電！</button>
+      <button class="btn-reset" onclick="sendCmd('reset_game')">重設分數</button>
+      <button class="btn-clear" onclick="if(confirm('確定清空所有已加入名單？')) sendCmd('clear_players')">清空名單</button>
+    </div>
+  </div>
+  <div class="board" id="board"></div>
+
+  <script>
+    const socket = io();
+    const playUrl = window.location.origin + '/play.html';
+    new QRCode(document.getElementById('qrcode'), { text: playUrl, width: 150, height: 150 });
+
+    socket.on('connect', () => socket.emit('register_screen'));
+    socket.on('auth_error', (msg) => alert(msg));
+
+    function sendCmd(event) {
+      const pin = document.getElementById('pin').value;
+      socket.emit(event, pin);
+    }
+
+    function renderBoard(list) {
+      const board = document.getElementById('board');
+      const maxScore = Math.max(list[0]?.score || 1, 20);
+
+      while (board.children.length < list.length) {
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.innerHTML = `
+          <div class="rank"></div>
+          <div class="name"></div>
+          <div class="bar-wrap">
+            <div class="bar"><img src="/mr-penta.png" class="runner" alt="Mr. Penta" onerror="this.style.display='none'"></div>
+          </div>
+          <div class="score"></div>
+        `;
+        board.appendChild(row);
+      }
+      while (board.children.length > list.length) {
+        board.removeChild(board.lastChild);
+      }
+
+      list.forEach((p, i) => {
+        const row = board.children[i];
+        row.querySelector('.rank').textContent = `#${i + 1}`;
+        row.querySelector('.name').textContent = p.name;
+        row.querySelector('.bar').style.width = `${(p.score / maxScore) * 100}%`;
+        row.querySelector('.score').textContent = `${p.score} ⚡`;
+      });
+    }
+
+    socket.on('state_update', (d) => {
+      document.getElementById('count').textContent = d.playerCount;
+      document.getElementById('timer').textContent = d.gameState === 'finished' ? '時間到！' : d.timeLeft + 's';
+      renderBoard(d.leaderboard || []);
+    });
+    socket.on('player_count', (c) => document.getElementById('count').textContent = c);
+    socket.on('timer', (t) => document.getElementById('timer').textContent = t + 's');
+    socket.on('leaderboard', renderBoard);
+    socket.on('final_leaderboard', (list) => {
+      renderBoard(list);
+      document.getElementById('timer').textContent = '時間到！';
+    });
+  </script>
+</body>
+</html>
