@@ -44,6 +44,7 @@ const GAME_DURATION = 30;
 let gameState = 'waiting'; // waiting | playing | finished
 let timeLeft = GAME_DURATION;
 let gameStartTime = 0;
+let acceptShakesUntil = 0;
 let players = {}; // { playerId: { id, name, score } }
 let socketToPlayer = {}; // { socketId: playerId }
 let timerInterval = null;
@@ -98,7 +99,7 @@ io.on('connection', (socket) => {
 
   // 接收打包好嘅搖一搖次數（每 250ms 一包）
   socket.on('shake_batch', (count) => {
-    if (gameState !== 'playing') return;
+    if (gameState !== 'playing' && Date.now() > acceptShakesUntil) return;
     const pid = socketToPlayer[socket.id];
     const player = pid && players[pid];
     if (!player) return;
@@ -132,6 +133,7 @@ io.on('connection', (socket) => {
         clearInterval(timerInterval);
         clearInterval(broadcastInterval);
         gameState = 'finished';
+        acceptShakesUntil = Date.now() + 1000;
         io.emit('game_over');
         // 預留 300ms 收埋最後一包手機訊號先鎖定最終排名
         setTimeout(() => {
