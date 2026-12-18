@@ -35,7 +35,7 @@
   </div>
 
   <script>
-    const socket = io();
+    const socket = io({ transports: ['websocket'] });
     let isPlaying = false;
     let hasJoined = false;
     let currentName = '';
