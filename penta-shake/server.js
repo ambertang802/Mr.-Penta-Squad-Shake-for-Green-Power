@@ -1,14 +1,3 @@
-const express = require('express');
-const http = require('http');
-const { Server } = require('socket.io');
-
-const app = express();
-const server = http.createServer(app);
-const io = new Server(server, {
-  pingInterval: 10000,
-  pingTimeout: 10000
-});
-
 const path = require('path');
 const express = require('express');
 const http = require('http');
