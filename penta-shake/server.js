@@ -135,10 +135,10 @@ io.on('connection', (socket) => {
         gameState = 'finished';
         acceptShakesUntil = Date.now() + 1000;
         io.emit('game_over');
-        // 預留 300ms 收埋最後一包手機訊號先鎖定最終排名
+        // 預留 1100ms 收埋最後一包手機訊號先鎖定最終排名
         setTimeout(() => {
           io.to('screens').emit('final_leaderboard', getTopPlayers());
-        }, 300);
+        }, 1100);
       }
     }, 1000);
 
