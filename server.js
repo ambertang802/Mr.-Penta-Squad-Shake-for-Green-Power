@@ -50,10 +50,10 @@ let timerInterval = null;
 let broadcastInterval = null;
 let countdownInterval = null;
 
-function getTopPlayers() {
+function getTopPlayers(limit = 10) {
   return Object.values(players)
     .sort((a, b) => b.score - a.score)
-    .slice(0, 10);
+    .slice(0, limit);
 }
 
 function getPlayerCount() {
@@ -71,7 +71,8 @@ function getTotalScore() {
 // 排行榜連埋全場總分一齊 send 畀大螢幕（只 send 畀 screens，唔 broadcast 畀手機）
 function emitLeaderboard(event) {
   io.to('screens').emit(event, {
-    top: getTopPlayers(),
+    // 比賽中只 send 頭 10 名；最終排行榜 send 晒所有人，撳「睇完整排行榜」先真係完整
+    top: event === 'final_leaderboard' ? getTopPlayers(Infinity) : getTopPlayers(),
     total: getTotalScore(),
     target: getTotalTarget()
   });
