@@ -1,14 +1,3 @@
-const express = require('express');
-const http = require('http');
-const { Server } = require('socket.io');
-
-const app = express();
-const server = http.createServer(app);
-const io = new Server(server, {
-  pingInterval: 10000,
-  pingTimeout: 10000
-});
-
 const path = require('path');
 const express = require('express');
 const http = require('http');
@@ -21,9 +10,18 @@ const io = new Server(server, {
   pingTimeout: 10000
 });
 
-// 用 __dirname 鎖定 public 絕對路徑，避免開錯 Terminal 目錄搵唔到檔案
-const publicPath = path.join(__dirname, 'public');
-app.use(express.static(publicPath, { maxAge: '1h' }));
+// 唔用 public 資料夾：play.html / screen.html 直接放喺根目錄（同 server.js 同一層）
+app.get('/play.html', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'play.html'));
+});
+app.get('/screen.html', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'screen.html'));
+});
+app.get('/mr-penta.png', (req, res) => {
+  res.sendFile(path.join(__dirname, 'mr-penta.png'));
+});
 
 // 加返主網址入口，直接開唔會再出 Cannot GET /
 app.get('/', (req, res) => {
@@ -40,23 +38,50 @@ app.get('/', (req, res) => {
 
 const ADMIN_PIN = process.env.ADMIN_PIN || '8888'; // 大螢幕控制密碼
 const GAME_DURATION = 30;
+const TARGET_PER_PLAYER = 200; // 全場總發電量目標：每位玩家平均 200⚡，按已加入人數自動計
 
-let gameState = 'waiting'; // waiting | playing | finished
+let gameState = 'waiting'; // waiting | countdown | playing | finished
 let timeLeft = GAME_DURATION;
 let gameStartTime = 0;
+let acceptShakesUntil = 0;
 let players = {}; // { playerId: { id, name, score } }
 let socketToPlayer = {}; // { socketId: playerId }
 let timerInterval = null;
 let broadcastInterval = null;
+let countdownInterval = null;
 
-function getTopPlayers() {
+function getTopPlayers(limit = 10) {
   return Object.values(players)
     .sort((a, b) => b.score - a.score)
-    .slice(0, 10);
+    .slice(0, limit);
 }
 
 function getPlayerCount() {
   return Object.keys(players).length;
+}
+
+function getTotalTarget() {
+  return Math.max(10000, getPlayerCount() * TARGET_PER_PLAYER);
+}
+
+function getTotalScore() {
+  return Object.values(players).reduce((sum, p) => sum + p.score, 0);
+}
+
+// 排行榜連埋全場總分一齊 send 畀大螢幕（只 send 畀 screens，唔 broadcast 畀手機）
+function emitLeaderboard(event) {
+  io.to('screens').emit(event, {
+    // 比賽中只 send 頭 10 名；最終排行榜 send 晒所有人，撳「睇完整排行榜」先真係完整
+    top: event === 'final_leaderboard' ? getTopPlayers(Infinity) : getTopPlayers(),
+    total: getTotalScore(),
+    target: getTotalTarget()
+  });
+}
+
+function clearAllTimers() {
+  clearInterval(timerInterval);
+  clearInterval(broadcastInterval);
+  clearInterval(countdownInterval);
 }
 
 io.on('connection', (socket) => {
@@ -67,7 +92,7 @@ io.on('connection', (socket) => {
       gameState,
       timeLeft,
       playerCount: getPlayerCount(),
-      leaderboard: getTopPlayers()
+      leaderboard: { top: getTopPlayers(), total: getTotalScore(), target: getTotalTarget() }
     });
   });
 
@@ -98,7 +123,7 @@ io.on('connection', (socket) => {
 
   // 接收打包好嘅搖一搖次數（每 250ms 一包）
   socket.on('shake_batch', (count) => {
-    if (gameState !== 'playing') return;
+    if (gameState !== 'playing' && Date.now() > acceptShakesUntil) return;
     const pid = socketToPlayer[socket.id];
     const player = pid && players[pid];
     if (!player) return;
@@ -112,44 +137,58 @@ io.on('connection', (socket) => {
     player.score = Math.min(player.score + add, maxAllowedScore);
   });
 
-  // 大螢幕：開始遊戲（需驗證 PIN）
+  // 大螢幕：開始遊戲（需驗證 PIN），先倒數 3、2、1 先正式計時
   socket.on('start_game', (pin) => {
     if (pin !== ADMIN_PIN) return socket.emit('auth_error', '管理員 PIN 碼錯誤！');
-    if (gameState === 'playing') return;
+    if (gameState === 'playing' || gameState === 'countdown') return;
 
-    gameState = 'playing';
+    clearAllTimers();
+    gameState = 'countdown';
     timeLeft = GAME_DURATION;
-    gameStartTime = Date.now();
     Object.values(players).forEach((p) => { p.score = 0; });
+    emitLeaderboard('leaderboard');
 
-    io.emit('game_started', { timeLeft });
-    io.to('screens').emit('leaderboard', getTopPlayers());
-
-    timerInterval = setInterval(() => {
-      timeLeft -= 1;
-      io.to('screens').emit('timer', timeLeft);
-      if (timeLeft <= 0) {
-        clearInterval(timerInterval);
-        clearInterval(broadcastInterval);
-        gameState = 'finished';
-        io.emit('game_over');
-        // 預留 300ms 收埋最後一包手機訊號先鎖定最終排名
-        setTimeout(() => {
-          io.to('screens').emit('final_leaderboard', getTopPlayers());
-        }, 300);
+    let count = 3;
+    io.emit('countdown', count);
+    countdownInterval = setInterval(() => {
+      count -= 1;
+      if (count > 0) {
+        io.emit('countdown', count);
+        return;
       }
-    }, 1000);
+      clearInterval(countdownInterval);
+      gameState = 'playing';
+      gameStartTime = Date.now();
+      io.emit('game_started', { timeLeft });
+      emitLeaderboard('leaderboard');
 
-    broadcastInterval = setInterval(() => {
-      io.to('screens').emit('leaderboard', getTopPlayers());
-    }, 250);
+      timerInterval = setInterval(() => {
+        timeLeft -= 1;
+        io.to('screens').emit('timer', timeLeft);
+        io.emit('time_left', timeLeft); // 手機都要知最後 5 秒
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          clearInterval(broadcastInterval);
+          gameState = 'finished';
+          acceptShakesUntil = Date.now() + 1000;
+          io.emit('game_over');
+          // 預留 1.1 秒收埋最後一包手機訊號先鎖定最終排名
+          setTimeout(() => {
+            emitLeaderboard('final_leaderboard');
+          }, 1100);
+        }
+      }, 1000);
+
+      broadcastInterval = setInterval(() => {
+        emitLeaderboard('leaderboard');
+      }, 250);
+    }, 1000);
   });
 
   // 大螢幕：重設分數（保留已登入同事，方便試玩完正式開始）
   socket.on('reset_game', (pin) => {
     if (pin !== ADMIN_PIN) return socket.emit('auth_error', '管理員 PIN 碼錯誤！');
-    clearInterval(timerInterval);
-    clearInterval(broadcastInterval);
+    clearAllTimers();
     gameState = 'waiting';
     timeLeft = GAME_DURATION;
     Object.values(players).forEach((p) => { p.score = 0; });
@@ -159,15 +198,14 @@ io.on('connection', (socket) => {
       gameState,
       timeLeft,
       playerCount: getPlayerCount(),
-      leaderboard: []
+      leaderboard: { top: [], total: 0, target: getTotalTarget() }
     });
   });
 
   // 大螢幕：徹底清空名單（彩排完清走測試帳號用）
   socket.on('clear_players', (pin) => {
     if (pin !== ADMIN_PIN) return socket.emit('auth_error', '管理員 PIN 碼錯誤！');
-    clearInterval(timerInterval);
-    clearInterval(broadcastInterval);
+    clearAllTimers();
     gameState = 'waiting';
     timeLeft = GAME_DURATION;
     players = {};
@@ -177,7 +215,7 @@ io.on('connection', (socket) => {
       gameState,
       timeLeft,
       playerCount: 0,
-      leaderboard: []
+      leaderboard: { top: [], total: 0, target: getTotalTarget() }
     });
   });
 
