@@ -7,11 +7,13 @@
   <script src="/socket.io/socket.io.js"></script>
   <style>
     * { -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
-    body { font-family: sans-serif; background: linear-gradient(#0b1e3a, #123524); min-height: 100vh; box-sizing: border-box; color: white; text-align: center; padding: 30px 20px; margin: 0; touch-action: manipulation; }
+    html, body { height: 100%; overflow: hidden; }
+    body { font-family: sans-serif; background: linear-gradient(#0b1e3a, #123524); height: 100dvh; box-sizing: border-box; color: white; text-align: center; padding: 18px 20px 90px; margin: 0; touch-action: none; display: flex; flex-direction: column; align-items: center; }
     input { font-size: 1.2rem; padding: 12px; border-radius: 8px; border: none; width: 80%; max-width: 300px; margin-bottom: 15px; user-select: text; -webkit-user-select: text; }
     button { font-size: 1.3rem; padding: 15px 30px; border-radius: 12px; border: none; background: #ffca28; color: #333; font-weight: bold; width: 85%; max-width: 320px; touch-action: manipulation; }
-    #gameArea { display: none; margin-top: 20px; }
-    .score { font-size: 4.5rem; font-weight: bold; margin: 15px 0; color: #ffeb3b; display: inline-block; }
+    #gameArea { display: none; margin-top: 12px; }
+    h2 { margin: 6px 0 2px; font-size: clamp(1.3rem, 4.5dvh, 1.8rem); }
+    .score { font-size: clamp(2.6rem, 11dvh, 4.5rem); font-weight: bold; margin: 4px 0; color: #ffeb3b; display: inline-block; }
     .score.pop { animation: scorePop 0.15s ease-out; }
     @keyframes scorePop {
       0% { transform: scale(1.25); }
@@ -23,8 +25,8 @@
       from { opacity: 1; }
       to { opacity: 0.45; }
     }
-    .howto { font-size: 1.05rem; line-height: 1.7; background: rgba(255,255,255,0.12); border-radius: 12px; padding: 14px 18px; max-width: 320px; margin: 18px auto 0; }
-    #tapBtn { margin-top: 20px; background: #4caf50; color: white; padding: 20px; border-radius: 50%; width: 210px; height: 210px; font-size: 1.35rem; box-shadow: 0 6px 0 #2e7d32; }
+    .howto { font-size: 0.98rem; line-height: 1.55; background: rgba(255,255,255,0.12); border-radius: 12px; padding: 10px 16px; max-width: 320px; margin: 12px auto 0; }
+    #tapBtn { margin-top: 10px; background: #4caf50; color: white; padding: 20px; border-radius: 50%; width: min(210px, 56vw, 30dvh); height: min(210px, 56vw, 30dvh); font-size: 1.35rem; box-shadow: 0 6px 0 #2e7d32; }
     #tapBtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #2e7d32; }
     #countdownOverlay {
       display: none; position: fixed; inset: 0; background: rgba(27,94,32,0.92);
