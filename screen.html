@@ -6,25 +6,41 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    body { font-family: sans-serif; background: #e8f5e9; color: #1b5e20; text-align: center; margin: 0; padding: 20px; }
+    body { font-family: sans-serif; background: linear-gradient(#0b1e3a, #123524); color: #ffffff; text-align: center; margin: 0; padding: 20px 20px 150px; min-height: 100vh; box-sizing: border-box; position: relative; overflow-x: hidden; }
+    .slogan { position: fixed; left: 0; right: 0; bottom: 205px; text-align: center; font-size: 1.9rem; font-weight: bold; letter-spacing: 0.45em; color: #ffeb3b; text-shadow: 0 0 16px rgba(255,235,59,0.6); z-index: 3; pointer-events: none; }
+    .moon { position: fixed; top: 26px; right: 90px; width: 52px; height: 52px; border-radius: 50%; background: #fff8c9; box-shadow: 0 0 28px #ffeb3b; z-index: 0; }
+    .buildings { position: fixed; bottom: 0; left: 0; right: 0; display: flex; align-items: flex-end; gap: 6px; padding: 0 10px; z-index: 0; pointer-events: none; }
+    .bld { background: rgba(22,40,63,0.92); flex: 1; border-radius: 5px 5px 0 0; padding: 9px 5px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .win { height: 11px; border-radius: 2px; background: #24344d; transition: background 0.4s, box-shadow 0.4s; }
+    .win.lit { background: #ffeb3b; box-shadow: 0 0 9px #ffeb3b; }
+    h1, .top-bar, .total-wrap, .board { position: relative; z-index: 2; }
     h1 { font-size: 2.5rem; margin-bottom: 10px; }
     .top-bar { display: flex; justify-content: center; align-items: center; gap: 40px; margin-bottom: 20px; }
     #qrcode { background: #fff; padding: 12px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
     .stats { font-size: 1.5rem; text-align: left; }
     .timer { font-size: 4rem; font-weight: bold; color: #e65100; }
+    .timer.urgent { color: #c62828; animation: urgentFlash 0.5s infinite alternate; }
+    @keyframes urgentFlash {
+      from { opacity: 1; transform: scale(1); }
+      to { opacity: 0.5; transform: scale(1.08); }
+    }
     button { font-size: 1.1rem; padding: 10px 22px; margin: 4px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
     .btn-start { background: #2e7d32; color: white; }
     .btn-reset { background: #757575; color: white; }
     .btn-clear { background: #c62828; color: white; font-size: 0.95rem; }
     .pin-input { padding: 8px; width: 90px; border-radius: 6px; border: 1px solid #aaa; font-size: 1rem; margin-bottom: 6px; }
+    .total-wrap { max-width: 880px; margin: 0 auto 10px; text-align: left; }
+    .total-label { font-size: 1.3rem; font-weight: bold; margin-bottom: 6px; }
+    .total-bar-wrap { background: rgba(255,255,255,0.22); height: 34px; border-radius: 17px; overflow: hidden; }
+    .total-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #66bb6a, #ffb300); border-radius: 17px; transition: width 0.25s linear; }
     .board { max-width: 880px; margin: 20px auto; text-align: left; }
-    .row { background: white; margin: 16px 0; padding: 14px 18px; border-radius: 12px; display: flex; align-items: center; gap: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); position: relative; }
+    .row { background: rgba(10,30,20,0.62); border: 1px solid rgba(255,255,255,0.18); margin: 16px 0; padding: 14px 18px; border-radius: 12px; display: flex; align-items: center; gap: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); position: relative; }
     .rank { font-size: 1.5rem; font-weight: bold; width: 45px; }
     .name { width: 150px; font-size: 1.2rem; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .bar-wrap { flex: 1; background: #c8e6c9; height: 26px; border-radius: 13px; position: relative; margin-right: 36px; }
+    .bar-wrap { flex: 1; background: rgba(255,255,255,0.22); height: 26px; border-radius: 13px; position: relative; margin-right: 36px; }
     .bar { height: 100%; background: linear-gradient(90deg, #66bb6a, #2e7d32); width: 0%; border-radius: 13px; transition: width 0.25s linear; position: relative; }
     .runner { position: absolute; right: -24px; top: 50%; height: 52px; width: auto; pointer-events: none; animation: runBounce 0.35s infinite alternate ease-in-out; }
-    .row:first-child { z-index: 2; background: #fffde7; border: 2px solid #ffd54f; box-shadow: 0 4px 14px rgba(255, 193, 7, 0.35); padding: 18px 18px; }
+    .row:first-child { z-index: 2; background: rgba(80,60,5,0.72); border: 2px solid #ffd54f; box-shadow: 0 4px 14px rgba(255, 193, 7, 0.35); padding: 18px 18px; }
     .row:first-child .bar { background: linear-gradient(90deg, #66bb6a, #ffb300); }
     .row:first-child .runner { right: -30px; height: 64px; filter: drop-shadow(0 0 8px gold); }
     @keyframes runBounce {
@@ -32,9 +48,37 @@
       to   { transform: translateY(-62%) rotate(4deg); }
     }
     .score { width: 90px; text-align: right; font-size: 1.2rem; font-weight: bold; }
+    #countdownOverlay {
+      display: none; position: fixed; inset: 0; background: rgba(27,94,32,0.92);
+      z-index: 10; align-items: center; justify-content: center; flex-direction: column; color: white;
+    }
+    #countdownNum { font-size: 16rem; font-weight: bold; color: #ffeb3b; line-height: 1; animation: countZoom 0.9s ease-out; }
+    @keyframes countZoom {
+      0% { transform: scale(1.6); opacity: 0.4; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    #countdownOverlay .ready { font-size: 2.2rem; margin-top: 16px; }
+    #podiumOverlay {
+      display: none; position: fixed; inset: 0; background: rgba(27,94,32,0.95);
+      z-index: 11; align-items: center; justify-content: center; flex-direction: column; color: white;
+    }
+    #podiumOverlay h2 { font-size: 3rem; margin: 0 0 30px; }
+    .podium { display: flex; align-items: flex-end; gap: 24px; }
+    .podium-place { text-align: center; }
+    .podium-medal { font-size: 4rem; }
+    .podium-name { font-size: 1.8rem; font-weight: bold; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .podium-score { font-size: 1.4rem; color: #ffeb3b; font-weight: bold; }
+    .podium-block { background: linear-gradient(180deg, #66bb6a, #2e7d32); border-radius: 12px 12px 0 0; width: 200px; margin-top: 12px; display: flex; align-items: flex-start; justify-content: center; padding-top: 14px; font-size: 2.4rem; font-weight: bold; }
+    .podium-1 .podium-block { height: 190px; background: linear-gradient(180deg, #ffd54f, #ffb300); }
+    .podium-2 .podium-block { height: 130px; }
+    .podium-3 .podium-block { height: 90px; }
+    #podiumClose { margin-top: 36px; background: #ffca28; color: #333; font-size: 1.2rem; padding: 12px 34px; border-radius: 10px; }
+    #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 12; display: none; }
   </style>
 </head>
 <body>
+  <div class="moon"></div>
+  <div class="slogan">ワクワク未来、創りたい。</div>
   <h1>⚡ Mr. Penta 特工隊：綠色發電大賽 ⚡</h1>
   <div class="top-bar">
     <div id="qrcode"></div>
@@ -49,12 +93,55 @@
       <button class="btn-clear" onclick="if(confirm('確定清空所有已加入名單？')) sendCmd('clear_players')">清空名單</button>
     </div>
   </div>
+  <div class="total-wrap">
+    <div class="total-label">🔋 全場總發電量：<span id="totalScore">0</span> / <span id="totalTarget">—</span> ⚡</div>
+    <div class="total-bar-wrap"><div class="total-bar" id="totalBar"></div></div>
+  </div>
   <div class="board" id="board"></div>
+  <div class="buildings" id="buildings"></div>
+
+  <div id="countdownOverlay">
+    <div id="countdownNum">3</div>
+    <div class="ready">拎起手機，準備發電！</div>
+  </div>
+
+  <div id="podiumOverlay">
+    <h2>🏆 綠色發電冠軍 🏆</h2>
+    <div class="podium" id="podium"></div>
+    <button id="podiumClose" onclick="closePodium()">睇完整排行榜</button>
+  </div>
+  <canvas id="confettiCanvas"></canvas>
 
   <script>
-    const socket = io();
+    const socket = io({ transports: ['websocket'] });
     const playUrl = window.location.origin + '/play.html';
     new QRCode(document.getElementById('qrcode'), { text: playUrl, width: 150, height: 150 });
+
+    // 城市天際線：總發電量越高，越多窗著燈
+    const cityWins = [];
+    (function buildCity() {
+      const heights = [110, 165, 92, 190, 126, 156, 102, 178, 120, 144, 98, 168];
+      const wrap = document.getElementById('buildings');
+      heights.forEach((ht) => {
+        const d = document.createElement('div');
+        d.className = 'bld';
+        d.style.height = ht + 'px';
+        const n = Math.floor(ht / 24) * 3;
+        for (let i = 0; i < n; i++) {
+          const w = document.createElement('div');
+          w.className = 'win';
+          d.appendChild(w);
+          cityWins.push(w);
+        }
+        wrap.appendChild(d);
+      });
+      cityWins.sort(() => Math.random() - 0.5);
+      lightCity(0);
+    })();
+    function lightCity(progress) {
+      const lit = Math.round(cityWins.length * Math.min(1, 0.18 + 0.82 * Math.max(0, progress)));
+      cityWins.forEach((w, i) => w.classList.toggle('lit', i < lit));
+    }
 
     socket.on('connect', () => socket.emit('register_screen'));
     socket.on('auth_error', (msg) => alert(msg));
@@ -64,6 +151,7 @@
       socket.emit(event, pin);
     }
 
+    // 重用 DOM 元素，避免每 0.25 秒拆毀圖片同打斷 CSS 動畫
     function renderBoard(list) {
       const board = document.getElementById('board');
       const maxScore = Math.max(list[0]?.score || 1, 20);
@@ -75,7 +163,7 @@
           <div class="rank"></div>
           <div class="name"></div>
           <div class="bar-wrap">
-            <div class="bar"><img src="/mr-penta.png" class="runner" alt="Mr. Penta" onerror="this.style.display='none'"></div>
+            <div class="bar"><img src="/mr-penta.png" class="runner" alt="Mr. Penta"></div>
           </div>
           <div class="score"></div>
         `;
@@ -94,18 +182,137 @@
       });
     }
 
+    // 排行榜 payload 而家係 { top, total, target }，舊格式（純 array）都照食
+    function handleLeaderboard(d) {
+      const list = Array.isArray(d) ? d : (d.top || []);
+      renderBoard(list);
+      if (!Array.isArray(d)) {
+        const total = d.total || 0;
+        const target = d.target || 50000;
+        document.getElementById('totalScore').textContent = total.toLocaleString();
+        document.getElementById('totalTarget').textContent = target.toLocaleString();
+        document.getElementById('totalBar').style.width = Math.min(100, (total / target) * 100) + '%';
+        lightCity(total / target);
+      }
+    }
+
+    function setTimer(text, urgent) {
+      const el = document.getElementById('timer');
+      el.textContent = text;
+      el.classList.toggle('urgent', !!urgent);
+    }
+
     socket.on('state_update', (d) => {
       document.getElementById('count').textContent = d.playerCount;
-      document.getElementById('timer').textContent = d.gameState === 'finished' ? '時間到！' : d.timeLeft + 's';
-      renderBoard(d.leaderboard || []);
+      setTimer(d.gameState === 'finished' ? '時間到！' : d.timeLeft + 's');
+      handleLeaderboard(d.leaderboard || []);
+      if (d.gameState === 'waiting') closePodium();
     });
     socket.on('player_count', (c) => document.getElementById('count').textContent = c);
-    socket.on('timer', (t) => document.getElementById('timer').textContent = t + 's');
-    socket.on('leaderboard', renderBoard);
-    socket.on('final_leaderboard', (list) => {
-      renderBoard(list);
-      document.getElementById('timer').textContent = '時間到！';
+
+    // 開賽倒數 3、2、1（全屏大字）
+    socket.on('countdown', (n) => {
+      closePodium();
+      const overlay = document.getElementById('countdownOverlay');
+      const num = document.getElementById('countdownNum');
+      overlay.style.display = 'flex';
+      num.textContent = n;
+      num.style.animation = 'none';
+      void num.offsetWidth;
+      num.style.animation = '';
     });
+    socket.on('game_started', () => {
+      document.getElementById('countdownOverlay').style.display = 'none';
+      setTimer('30s');
+    });
+
+    // 最後 5 秒計時器放大閃爍
+    socket.on('timer', (t) => setTimer(t + 's', t <= 5 && t > 0));
+    socket.on('leaderboard', handleLeaderboard);
+
+    socket.on('final_leaderboard', (d) => {
+      handleLeaderboard(d);
+      setTimer('時間到！');
+      const list = Array.isArray(d) ? d : (d.top || []);
+      showPodium(list.slice(0, 3));
+    });
+
+    function showPodium(top3) {
+      if (!top3.length) return;
+      const medals = ['🥇', '🥈', '🥉'];
+      const order = [1, 0, 2].filter(i => top3[i]); // 亞軍、冠軍、季軍排法
+      const podium = document.getElementById('podium');
+      podium.innerHTML = '';
+      order.forEach((i) => {
+        const p = top3[i];
+        const div = document.createElement('div');
+        div.className = 'podium-place podium-' + (i + 1);
+        div.innerHTML = `
+          <div class="podium-medal">${medals[i]}</div>
+          <div class="podium-name"></div>
+          <div class="podium-score">${p.score} ⚡</div>
+          <div class="podium-block">${i + 1}</div>
+        `;
+        div.querySelector('.podium-name').textContent = p.name;
+        podium.appendChild(div);
+      });
+      document.getElementById('podiumOverlay').style.display = 'flex';
+      launchConfetti();
+    }
+
+    function closePodium() {
+      document.getElementById('podiumOverlay').style.display = 'none';
+      document.getElementById('countdownOverlay').style.display = 'none';
+      stopConfetti();
+    }
+
+    // 簡單彩紙效果，唔使外加 library
+    let confettiAnim = null;
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      canvas.style.display = 'block';
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const ctx = canvas.getContext('2d');
+      const colors = ['#66bb6a', '#ffca28', '#ffeb3b', '#4caf50', '#ffb300', '#ffffff'];
+      const pieces = Array.from({ length: 180 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.5,
+        w: 6 + Math.random() * 8,
+        h: 8 + Math.random() * 10,
+        vy: 2 + Math.random() * 3.5,
+        vx: -1.5 + Math.random() * 3,
+        rot: Math.random() * Math.PI,
+        vr: -0.1 + Math.random() * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      const startAt = Date.now();
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        for (const p of pieces) {
+          p.y += p.vy; p.x += p.vx; p.rot += p.vr;
+          if (p.y < canvas.height + 30) alive = true;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+        if (alive && Date.now() - startAt < 8000) {
+          confettiAnim = requestAnimationFrame(frame);
+        } else {
+          stopConfetti();
+        }
+      }
+      frame();
+    }
+    function stopConfetti() {
+      if (confettiAnim) cancelAnimationFrame(confettiAnim);
+      confettiAnim = null;
+      document.getElementById('confettiCanvas').style.display = 'none';
+    }
   </script>
 </body>
 </html>
