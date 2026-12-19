@@ -6,7 +6,9 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    body { font-family: sans-serif; background: linear-gradient(#0b1e3a, #123524); color: #ffffff; text-align: center; margin: 0; padding: 16px 20px 170px; min-height: 100vh; box-sizing: border-box; position: relative; overflow-x: hidden; }
+    html { scrollbar-width: none; }
+    html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
+    body { font-family: sans-serif; background: linear-gradient(#0b1e3a, #123524); color: #ffffff; text-align: center; margin: 0; padding: 16px 20px 170px; min-height: 100vh; box-sizing: border-box; position: relative; overflow: hidden; height: 100vh; }
     .slogan { writing-mode: vertical-rl; white-space: nowrap; position: fixed; right: 30px; top: 50%; transform: translateY(-50%); height: 92vh; text-align: center; font-size: clamp(1.1rem, 3.4vh, 1.9rem); font-weight: bold; letter-spacing: 0.28em; color: #ffeb3b; text-shadow: 0 0 16px rgba(255,235,59,0.65); z-index: 4; pointer-events: none; }
     .moon { position: fixed; top: 26px; right: 90px; width: 52px; height: 52px; border-radius: 50%; background: #fff8c9; box-shadow: 0 0 28px #ffeb3b; z-index: 0; }
     .buildings { position: fixed; bottom: 0; left: 0; right: 0; display: flex; align-items: flex-end; gap: 6px; padding: 0 10px; z-index: 0; pointer-events: none; }
