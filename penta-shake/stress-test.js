@@ -1,7 +1,7 @@
 const { io } = require('socket.io-client');
 
 const URL = process.env.URL || 'http://localhost:3000';
-const BOT_COUNT = Number(process.env.BOTS) || 150;
+const BOT_COUNT = Number(process.env.BOTS) || 380;
 let connected = 0;
 
 console.log(`🚀 派出 ${BOT_COUNT} 個模擬特工連線至 ${URL} ...`);
