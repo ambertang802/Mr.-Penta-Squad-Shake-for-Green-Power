@@ -14,7 +14,10 @@
     .win { height: 11px; border-radius: 2px; background: #24344d; transition: background 0.4s, box-shadow 0.4s; }
     .win.lit { background: #ffeb3b; box-shadow: 0 0 9px #ffeb3b; }
     h1, .top-bar, .total-wrap, .board { position: relative; z-index: 2; }
-    .board { max-height: 52vh; overflow-y: auto; padding-right: 6px; }
+    .board { max-height: 52vh; overflow-y: auto; padding-right: 6px; scrollbar-width: thin; scrollbar-color: rgba(255,235,59,0.45) transparent; }
+    .board::-webkit-scrollbar { width: 6px; }
+    .board::-webkit-scrollbar-track { background: transparent; }
+    .board::-webkit-scrollbar-thumb { background: rgba(255,235,59,0.45); border-radius: 3px; }
     h1 { font-size: 2.5rem; margin-bottom: 10px; }
     .top-bar { display: flex; justify-content: center; align-items: center; gap: 40px; margin-bottom: 20px; }
     #qrcode { background: #fff; padding: 12px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
