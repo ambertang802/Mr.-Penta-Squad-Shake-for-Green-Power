@@ -10,14 +10,18 @@ const io = new Server(server, {
   pingTimeout: 10000
 });
 
-// 用 __dirname 鎖定 public 絕對路徑，避免開錯 Terminal 目錄搵唔到檔案
-const publicPath = path.join(__dirname, 'public');
-app.use(express.static(publicPath, {
-  maxAge: '1h',
-  setHeaders: (res, filePath) => {
-    if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
-  }
-}));
+// 唔用 public 資料夾：play.html / screen.html 直接放喺根目錄（同 server.js 同一層）
+app.get('/play.html', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'play.html'));
+});
+app.get('/screen.html', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'screen.html'));
+});
+app.get('/mr-penta.png', (req, res) => {
+  res.sendFile(path.join(__dirname, 'mr-penta.png'));
+});
 
 // 加返主網址入口，直接開唔會再出 Cannot GET /
 app.get('/', (req, res) => {
