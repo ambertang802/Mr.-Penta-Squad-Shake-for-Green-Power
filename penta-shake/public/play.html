@@ -3,30 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>加入綠色發電</title>
+  <title>Penta 特工 | Agent Penta</title>
   <script src="/socket.io/socket.io.js"></script>
   <style>
     * { -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
     html, body { height: 100%; overflow: hidden; }
     body { font-family: sans-serif; background: linear-gradient(#0b1e3a, #123524); height: 100dvh; box-sizing: border-box; color: white; text-align: center; padding: 18px 20px 90px; margin: 0; touch-action: none; display: flex; flex-direction: column; align-items: center; }
     input { font-size: 1.2rem; padding: 12px; border-radius: 8px; border: none; width: 80%; max-width: 300px; margin-bottom: 15px; user-select: text; -webkit-user-select: text; }
-    button { font-size: 1.3rem; padding: 15px 30px; border-radius: 12px; border: none; background: #ffca28; color: #333; font-weight: bold; width: 85%; max-width: 320px; touch-action: manipulation; }
-    #gameArea { display: none; margin-top: 12px; }
-    h2 { margin: 6px 0 2px; font-size: clamp(1.3rem, 4.5dvh, 1.8rem); }
+    button { font-size: 1.25rem; padding: 15px 26px; border-radius: 12px; border: none; background: #ffca28; color: #333; font-weight: bold; width: 85%; max-width: 320px; touch-action: manipulation; cursor: pointer; }
+
+    /* 左上角語言切換掣 */
+    .lang-btn {
+      position: fixed; top: 16px; left: 16px; z-index: 5;
+      width: auto; max-width: none; padding: 6px 12px; font-size: 0.85rem;
+      border-radius: 20px; background: rgba(255, 255, 255, 0.16);
+      color: #fff; border: 1px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(4px);
+    }
+
+    #gameArea { display: none; margin-top: 12px; width: 100%; }
+    h2 { margin: 22px 0 2px; font-size: clamp(1.25rem, 4.2dvh, 1.75rem); }
     .score { font-size: clamp(2.6rem, 11dvh, 4.5rem); font-weight: bold; margin: 4px 0; color: #ffeb3b; display: inline-block; }
     .score.pop { animation: scorePop 0.15s ease-out; }
     @keyframes scorePop {
       0% { transform: scale(1.25); }
       100% { transform: scale(1); }
     }
-    .status { font-size: 1.3rem; margin-bottom: 15px; }
-    .status.urgent { color: #ffeb3b; font-size: 1.6rem; font-weight: bold; animation: urgentFlash 0.5s infinite alternate; }
+    .status { font-size: 1.25rem; margin-bottom: 12px; }
+    .status.urgent { color: #ffeb3b; font-size: 1.5rem; font-weight: bold; animation: urgentFlash 0.5s infinite alternate; }
     @keyframes urgentFlash {
       from { opacity: 1; }
       to { opacity: 0.45; }
     }
-    .howto { font-size: 0.98rem; line-height: 1.55; background: rgba(255,255,255,0.12); border-radius: 12px; padding: 10px 16px; max-width: 320px; margin: 12px auto 0; }
-    #tapBtn { margin-top: 10px; background: #4caf50; color: white; padding: 20px; border-radius: 50%; width: min(210px, 56vw, 30dvh); height: min(210px, 56vw, 30dvh); font-size: 1.35rem; box-shadow: 0 6px 0 #2e7d32; }
+    .howto { font-size: 0.95rem; line-height: 1.55; background: rgba(255,255,255,0.12); border-radius: 12px; padding: 10px 16px; max-width: 320px; margin: 12px auto 0; }
+    #tapBtn { margin-top: 8px; background: #4caf50; color: white; padding: 18px; border-radius: 50%; width: min(205px, 54vw, 29dvh); height: min(205px, 54vw, 29dvh); font-size: 1.2rem; line-height: 1.35; box-shadow: 0 6px 0 #2e7d32; }
     #tapBtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #2e7d32; }
     #countdownOverlay {
       display: none; position: fixed; inset: 0; background: rgba(27,94,32,0.92);
@@ -38,47 +48,130 @@
       100% { transform: scale(1); opacity: 1; }
     }
     #countdownOverlay .ready { font-size: 1.5rem; margin-top: 10px; }
-      .moon { position: fixed; top: 18px; right: 22px; width: 40px; height: 40px; border-radius: 50%; background: #fff8c9; box-shadow: 0 0 22px #ffeb3b; z-index: 0; }
+    .moon { position: fixed; top: 18px; right: 22px; width: 40px; height: 40px; border-radius: 50%; background: #fff8c9; box-shadow: 0 0 22px #ffeb3b; z-index: 0; }
     .buildings { position: fixed; bottom: 0; left: 0; right: 0; display: flex; align-items: flex-end; gap: 4px; padding: 0 6px; z-index: 0; pointer-events: none; }
     .bld { background: rgba(22,40,63,0.92); flex: 1; border-radius: 4px 4px 0 0; padding: 7px 4px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
     .win { height: 8px; border-radius: 2px; background: #24344d; transition: background 0.4s, box-shadow 0.4s; }
     .win.lit { background: #ffeb3b; box-shadow: 0 0 8px #ffeb3b; }
-    body > h2, #loginArea, #gameArea { position: relative; z-index: 2; }
+    body > h2, .slogan, #loginArea, #gameArea { position: relative; z-index: 2; }
     .slogan { font-size: 0.95rem; letter-spacing: 0.2em; color: #ffeb3b; margin-top: 4px; }
   </style>
 </head>
 <body>
+  <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
   <div class="moon"></div>
-  <h2>🐶 Agent Penta 綠色發電</h2>
+
+  <h2 id="titleText">🐶 Penta 特工：綠色發電</h2>
   <div class="slogan">ワクワク未来、創りたい。</div>
 
   <div id="loginArea">
-    <p>輸入你個名 / 部門：</p>
+    <p id="promptName">輸入你個名 / 部門：</p>
     <input id="nameInput" type="text" placeholder="例如：Peter (IT)" maxlength="12" />
     <br>
-    <button onclick="joinGame()">加入並開啟搖一搖</button>
+    <button id="joinBtn" onclick="joinGame()">加入並開啟搖一搖</button>
   </div>
 
   <div id="gameArea">
     <div class="status" id="status">等待大螢幕開始...</div>
     <div><span class="score" id="myScore">0</span></div>
-    <p>📱 開始後用力搖動手機！</p>
+    <p id="shakeHint">📱 開始後用力搖動手機！</p>
     <button id="tapBtn" onpointerdown="manualTap(event)">感應唔到？<br>狂撳發電⚡</button>
-    <div class="howto" id="howto">
-      ① 拎起手機，唔好鎖屏<br>
-      ② 聽到倒數 3、2、1<br>
-      ③ 一叫開始就用力搖！
-    </div>
+    <div class="howto" id="howto"></div>
   </div>
 
   <div class="buildings" id="buildings"></div>
 
   <div id="countdownOverlay">
     <div id="countdownNum">3</div>
-    <div class="ready">準備好手機…</div>
+    <div class="ready" id="readyText">準備好手機…</div>
   </div>
 
   <script>
+    // 中英雙語字典（中文用「Penta 特工」，英文用「Agent Penta」）
+    const I18N = {
+      zh: {
+        toggleBtn: 'EN',
+        pageTitle: 'Penta 特工：綠色發電',
+        title: '🐶 Penta 特工：綠色發電',
+        promptName: '輸入你個名 / 部門：',
+        placeholder: '例如：Peter (IT)',
+        joinBtn: '加入並開啟搖一搖',
+        shakeHint: '📱 開始後用力搖動手機！',
+        tapBtn: '感應唔到？<br>狂撳發電⚡',
+        howto: '① 拎起手機，唔好鎖屏<br>② 聽到倒數 3、2、1<br>③ 一叫開始就用力搖！',
+        ready: '準備好手機…',
+        alertName: '請輸入名稱！',
+        alertPerm: '你未開啟動作感應，開始後可以直接狂撳下面粒綠色掣發電！',
+        stWait: '等待大螢幕開始...',
+        stConnected: '✅ 已連線！等待大螢幕開始...',
+        stPlay: '⚡ 快啲搖手機發電！ ⚡',
+        stUrgent: (t) => `⏰ 剩返 ${t} 秒！搖快啲！`,
+        stOver: '🏁 時間到！睇大螢幕結果！'
+      },
+      en: {
+        toggleBtn: '中文',
+        pageTitle: 'Agent Penta: Shake for Green Power',
+        title: '🐶 Agent Penta: Green Power',
+        promptName: 'Enter your Name / Dept:',
+        placeholder: 'e.g. Peter (IT)',
+        joinBtn: 'Join & Enable Shake',
+        shakeHint: '📱 Shake your phone hard when it starts!',
+        tapBtn: 'No sensor?<br>Tap Fast! ⚡',
+        howto: '① Keep your screen awake<br>② Watch for 3, 2, 1 countdown<br>③ Shake as fast as you can!',
+        ready: 'Get Ready…',
+        alertName: 'Please enter your name!',
+        alertPerm: 'Motion sensor not enabled. You can tap the green button rapidly instead!',
+        stWait: 'Waiting to start on big screen...',
+        stConnected: '✅ Connected! Waiting to start...',
+        stPlay: '⚡ SHAKE NOW! ⚡',
+        stUrgent: (t) => `⏰ ${t}s LEFT! SHAKE FASTER!`,
+        stOver: '🏁 Time’s up! Check the big screen!'
+      }
+    };
+
+    // 預設語言：優先讀上次揀過嘅，否則如果手機系統唔係中文（例如英文/日文），自動出英文版
+    let lang = localStorage.getItem('penta_lang') ||
+      ((navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en');
+    let currentStatusKey = 'stWait';
+    let currentStatusArg = null;
+    let currentStatusUrgent = false;
+
+    function applyLang() {
+      const t = I18N[lang];
+      document.documentElement.lang = lang === 'zh' ? 'zh-HK' : 'en';
+      document.title = t.pageTitle;
+      document.getElementById('langBtn').textContent = t.toggleBtn;
+      document.getElementById('titleText').textContent = t.title;
+      document.getElementById('promptName').textContent = t.promptName;
+      document.getElementById('nameInput').placeholder = t.placeholder;
+      document.getElementById('joinBtn').textContent = t.joinBtn;
+      document.getElementById('shakeHint').textContent = t.shakeHint;
+      document.getElementById('tapBtn').innerHTML = t.tapBtn;
+      document.getElementById('howto').innerHTML = t.howto;
+      document.getElementById('readyText').textContent = t.ready;
+      renderStatus();
+    }
+
+    function toggleLang() {
+      lang = lang === 'zh' ? 'en' : 'zh';
+      localStorage.setItem('penta_lang', lang);
+      applyLang();
+    }
+
+    function setStatusKey(key, urgent = false, arg = null) {
+      currentStatusKey = key;
+      currentStatusUrgent = !!urgent;
+      currentStatusArg = arg;
+      renderStatus();
+    }
+
+    function renderStatus() {
+      const el = document.getElementById('status');
+      const val = I18N[lang][currentStatusKey];
+      el.textContent = typeof val === 'function' ? val(currentStatusArg) : val;
+      el.classList.toggle('urgent', currentStatusUrgent);
+    }
+
     const socket = io({ transports: ['websocket'] });
 
     // 夜晚城市背景：自己分數越高，越多窗著燈（300 分全著）
@@ -106,6 +199,7 @@
       const lit = Math.round(cityWins.length * Math.min(1, 0.18 + 0.82 * (score / 300)));
       cityWins.forEach((w, i) => w.classList.toggle('lit', i < lit));
     }
+
     let isPlaying = false;
     let hasJoined = false;
     let currentName = '';
@@ -114,7 +208,6 @@
     let lastX = null, lastY = null, lastZ = null;
     let lastShakeTime = 0;
 
-    // 產生專屬 Player ID，斷線或 Refresh 都可以認返同一個人
     let playerId = localStorage.getItem('penta_pid');
     if (!playerId) {
       playerId = 'p_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -124,7 +217,8 @@
     const savedName = localStorage.getItem('penta_name');
     if (savedName) document.getElementById('nameInput').value = savedName;
 
-    // 嘗試保持螢幕常亮，防止等 MC 開場時自動鎖屏
+    applyLang();
+
     async function keepScreenAwake() {
       if ('wakeLock' in navigator) {
         try { await navigator.wakeLock.request('screen'); } catch (e) {}
@@ -133,14 +227,14 @@
 
     async function joinGame() {
       const name = document.getElementById('nameInput').value.trim();
-      if (!name) return alert('請輸入名稱！');
+      if (!name) return alert(I18N[lang].alertName);
       currentName = name;
       localStorage.setItem('penta_name', name);
 
       if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
         try {
           const res = await DeviceMotionEvent.requestPermission();
-          if (res !== 'granted') alert('你未開啟動作感應，開始後可以直接狂撳下面粒綠色掣發電！');
+          if (res !== 'granted') alert(I18N[lang].alertPerm);
         } catch (e) {}
       }
 
@@ -153,32 +247,26 @@
       document.getElementById('gameArea').style.display = 'block';
     }
 
-    // 斷線後一旦恢復網絡（例如解鎖螢幕），自動重新綁定分數同狀態
     socket.on('connect', () => {
       if (hasJoined && currentName) {
         socket.emit('join', { playerId, name: currentName });
       }
     });
 
-    function setStatus(text, urgent) {
-      const el = document.getElementById('status');
-      el.textContent = text;
-      el.classList.toggle('urgent', !!urgent);
-    }
-
     socket.on('joined_ack', (data) => {
       myScore = data.score || 0;
       document.getElementById('myScore').textContent = myScore;
+      lightCityByScore(myScore);
       if (data.gameState === 'playing') {
         isPlaying = true;
-        setStatus('⚡ 快啲搖手機發電！ ⚡');
+        setStatusKey('stPlay');
         document.getElementById('howto').style.display = 'none';
       } else if (data.gameState === 'finished') {
         isPlaying = false;
-        setStatus('🏁 時間到！睇大螢幕結果！');
+        setStatusKey('stOver');
       } else {
         isPlaying = false;
-        setStatus('✅ 已連線！等待大螢幕開始...');
+        setStatusKey('stConnected');
       }
     });
 
@@ -189,7 +277,6 @@
       }
     }
 
-    // 每 250ms 打包傳送一次，大幅減輕 380 人同時發送嘅網絡負擔
     setInterval(() => {
       if (isPlaying) flushShakes();
     }, 250);
@@ -197,14 +284,14 @@
     function triggerShake() {
       if (!isPlaying) return;
       const now = Date.now();
-      if (now - lastShakeTime < 95) return; // 每秒最多約 10 下
+      if (now - lastShakeTime < 95) return;
       lastShakeTime = now;
       myScore += 1;
       pendingShakes += 1;
       const el = document.getElementById('myScore');
       el.textContent = myScore;
       el.classList.remove('pop');
-      void el.offsetWidth; // 重新觸發動畫
+      void el.offsetWidth;
       el.classList.add('pop');
       lightCityByScore(myScore);
     }
@@ -224,7 +311,6 @@
       triggerShake();
     }
 
-    // 開賽倒數 3、2、1（全屏大字）
     socket.on('countdown', (n) => {
       if (!hasJoined) return;
       const overlay = document.getElementById('countdownOverlay');
@@ -244,13 +330,12 @@
       document.getElementById('myScore').textContent = '0';
       lightCityByScore(0);
       document.getElementById('howto').style.display = 'none';
-      setStatus('⚡ 快啲搖手機發電！ ⚡');
+      setStatusKey('stPlay');
     });
 
-    // 最後 5 秒，狀態字放大閃爍催谷
     socket.on('time_left', (t) => {
       if (isPlaying && t <= 5 && t > 0) {
-        setStatus(`⏰ 剩返 ${t} 秒！搖快啲！`, true);
+        setStatusKey('stUrgent', true, t);
       }
     });
 
@@ -258,7 +343,7 @@
       flushShakes();
       isPlaying = false;
       document.getElementById('countdownOverlay').style.display = 'none';
-      setStatus('🏁 時間到！睇大螢幕結果！');
+      setStatusKey('stOver');
     });
 
     socket.on('game_reset', () => {
@@ -266,9 +351,10 @@
       myScore = 0;
       pendingShakes = 0;
       document.getElementById('myScore').textContent = '0';
+      lightCityByScore(0);
       document.getElementById('countdownOverlay').style.display = 'none';
       document.getElementById('howto').style.display = 'block';
-      setStatus('等待大螢幕開始...');
+      setStatusKey('stWait');
     });
 
     socket.on('force_rejoin', () => {
@@ -279,7 +365,6 @@
       document.getElementById('loginArea').style.display = 'block';
     });
 
-    // 解鎖螢幕返嚟時重新申請常亮
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && hasJoined) keepScreenAwake();
     });
