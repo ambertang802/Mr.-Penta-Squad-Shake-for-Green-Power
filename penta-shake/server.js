@@ -22,6 +22,9 @@ app.get(['/screen', '/screen.html'], (req, res) => {
 app.get('/mr-penta.png', (req, res) => {
   res.sendFile(path.join(__dirname, 'mr-penta.png'));
 });
+app.get('/mr-penta-sit.png', (req, res) => {
+  res.sendFile(path.join(__dirname, 'mr-penta-sit.png'));
+});
 
 // 主網址入口（中英雙語對照）
 app.get('/', (req, res) => {
