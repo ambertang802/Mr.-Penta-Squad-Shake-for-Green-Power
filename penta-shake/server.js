@@ -11,11 +11,11 @@ const io = new Server(server, {
 });
 
 // 唔用 public 資料夾：play.html / screen.html 直接放喺根目錄（同 server.js 同一層）
-app.get('/play.html', (req, res) => {
+app.get(['/play', '/play.html'], (req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(__dirname, 'play.html'));
 });
-app.get('/screen.html', (req, res) => {
+app.get(['/screen', '/screen.html'], (req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(__dirname, 'screen.html'));
 });
@@ -23,20 +23,36 @@ app.get('/mr-penta.png', (req, res) => {
   res.sendFile(path.join(__dirname, 'mr-penta.png'));
 });
 
-// 加返主網址入口，直接開唔會再出 Cannot GET /
+// 主網址入口（中英雙語對照）
 app.get('/', (req, res) => {
   res.send(`
-    <!DOCTYPE html><html lang="zh-HK"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Agent Penta 綠色發電大賽</title></head>
-    <body style="font-family:sans-serif;text-align:center;padding:50px 20px;background:#e8f5e9;">
-      <h2>⚡ Agent Penta 綠色發電大賽 ⚡</h2>
-      <p><a href="/screen.html" style="display:inline-block;padding:15px 28px;background:#2e7d32;color:#fff;text-decoration:none;border-radius:10px;font-weight:bold;margin:10px;">🖥️ 開啟大螢幕 (Screen)</a></p>
-      <p><a href="/play.html" style="display:inline-block;padding:15px 28px;background:#ffca28;color:#333;text-decoration:none;border-radius:10px;font-weight:bold;margin:10px;">📱 進入手機版 (Play)</a></p>
-    </body></html>
+    <!DOCTYPE html>
+    <html lang="zh-HK">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>Penta 特工：綠色發電大賽 | Agent Penta: Shake for Green Power</title>
+    </head>
+    <body style="font-family:sans-serif;text-align:center;padding:50px 20px;background:linear-gradient(#0b1e3a,#123524);color:#fff;min-height:100vh;box-sizing:border-box;margin:0;">
+      <h2 style="margin-bottom:6px;">⚡ Penta 特工：綠色發電大賽 ⚡</h2>
+      <div style="color:#ffeb3b;font-weight:bold;margin-bottom:32px;letter-spacing:0.05em;">Agent Penta: Shake for Green Power</div>
+      <p>
+        <a href="/screen.html" style="display:inline-block;padding:15px 28px;background:#2e7d32;color:#fff;text-decoration:none;border-radius:10px;font-weight:bold;margin:8px;min-width:230px;">
+          🖥️ 開啟大螢幕<br><span style="font-size:0.9rem;font-weight:normal;">Open Big Screen</span>
+        </a>
+      </p>
+      <p>
+        <a href="/play.html" style="display:inline-block;padding:15px 28px;background:#ffca28;color:#333;text-decoration:none;border-radius:10px;font-weight:bold;margin:8px;min-width:230px;">
+          📱 進入手機版<br><span style="font-size:0.9rem;font-weight:normal;">Join on Mobile</span>
+        </a>
+      </p>
+    </body>
+    </html>
   `);
 });
 
 const ADMIN_PIN = process.env.ADMIN_PIN || '8888'; // 大螢幕控制密碼
+const AUTH_ERR_MSG = '管理員 PIN 碼錯誤！\nInvalid Admin PIN!';
 const GAME_DURATION = 30;
 const TARGET_PER_PLAYER = 200; // 全場總發電量目標：每位玩家平均 200⚡，按已加入人數自動計
 
@@ -85,7 +101,7 @@ function clearAllTimers() {
 }
 
 io.on('connection', (socket) => {
-  // 大螢幕專用頻道（只有大螢幕會收到高頻排行榜更新，慳返 99% 廣播流量）
+  // 大螢幕專用頻道（只有大螢幕會收到高頻排行榜更新）
   socket.on('register_screen', () => {
     socket.join('screens');
     socket.emit('state_update', {
@@ -100,7 +116,7 @@ io.on('connection', (socket) => {
   socket.on('join', ({ playerId, name } = {}) => {
     if (!playerId || typeof playerId !== 'string') return;
     const pid = playerId.slice(0, 64);
-    const cleanName = String(name || '匿名特工').trim().slice(0, 12) || '匿名特工';
+    const cleanName = String(name || '特工 Agent').trim().slice(0, 12) || '特工 Agent';
 
     if (!players[pid]) {
       players[pid] = { id: pid, name: cleanName, score: 0 };
@@ -139,7 +155,7 @@ io.on('connection', (socket) => {
 
   // 大螢幕：開始遊戲（需驗證 PIN），先倒數 3、2、1 先正式計時
   socket.on('start_game', (pin) => {
-    if (pin !== ADMIN_PIN) return socket.emit('auth_error', '管理員 PIN 碼錯誤！');
+    if (pin !== ADMIN_PIN) return socket.emit('auth_error', AUTH_ERR_MSG);
     if (gameState === 'playing' || gameState === 'countdown') return;
 
     clearAllTimers();
@@ -187,7 +203,7 @@ io.on('connection', (socket) => {
 
   // 大螢幕：重設分數（保留已登入同事，方便試玩完正式開始）
   socket.on('reset_game', (pin) => {
-    if (pin !== ADMIN_PIN) return socket.emit('auth_error', '管理員 PIN 碼錯誤！');
+    if (pin !== ADMIN_PIN) return socket.emit('auth_error', AUTH_ERR_MSG);
     clearAllTimers();
     gameState = 'waiting';
     timeLeft = GAME_DURATION;
@@ -204,7 +220,7 @@ io.on('connection', (socket) => {
 
   // 大螢幕：徹底清空名單（彩排完清走測試帳號用）
   socket.on('clear_players', (pin) => {
-    if (pin !== ADMIN_PIN) return socket.emit('auth_error', '管理員 PIN 碼錯誤！');
+    if (pin !== ADMIN_PIN) return socket.emit('auth_error', AUTH_ERR_MSG);
     clearAllTimers();
     gameState = 'waiting';
     timeLeft = GAME_DURATION;
