@@ -27,9 +27,9 @@ app.get('/mr-penta.png', (req, res) => {
 app.get('/', (req, res) => {
   res.send(`
     <!DOCTYPE html><html lang="zh-HK"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Mr. Penta 綠色發電大賽</title></head>
+    <title>Agent Penta 綠色發電大賽</title></head>
     <body style="font-family:sans-serif;text-align:center;padding:50px 20px;background:#e8f5e9;">
-      <h2>⚡ Mr. Penta 綠色發電大賽 ⚡</h2>
+      <h2>⚡ Agent Penta 綠色發電大賽 ⚡</h2>
       <p><a href="/screen.html" style="display:inline-block;padding:15px 28px;background:#2e7d32;color:#fff;text-decoration:none;border-radius:10px;font-weight:bold;margin:10px;">🖥️ 開啟大螢幕 (Screen)</a></p>
       <p><a href="/play.html" style="display:inline-block;padding:15px 28px;background:#ffca28;color:#333;text-decoration:none;border-radius:10px;font-weight:bold;margin:10px;">📱 進入手機版 (Play)</a></p>
     </body></html>
