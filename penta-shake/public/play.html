@@ -21,8 +21,20 @@
       backdrop-filter: blur(4px);
     }
 
-    #gameArea { display: none; margin-top: 12px; width: 100%; }
-    h2 { margin: 22px 0 2px; font-size: clamp(1.25rem, 4.2dvh, 1.75rem); }
+    #gameArea { display: none; margin-top: 10px; width: 100%; }
+    h2.title-row {
+      margin: 18px 0 2px;
+      font-size: clamp(1.2rem, 4dvh, 1.7rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .title-icon {
+      height: clamp(44px, 7.2dvh, 58px);
+      width: auto;
+      filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.5));
+    }
     .score { font-size: clamp(2.6rem, 11dvh, 4.5rem); font-weight: bold; margin: 4px 0; color: #ffeb3b; display: inline-block; }
     .score.pop { animation: scorePop 0.15s ease-out; }
     @keyframes scorePop {
@@ -61,7 +73,10 @@
   <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
   <div class="moon"></div>
 
-  <h2 id="titleText">🐶 Penta 特工：綠色發電</h2>
+  <h2 class="title-row">
+    <img id="pentaIcon" src="/mr-penta-sit.png" class="title-icon" alt="Mr. Penta" onload="removeOuterWhite(this)" onerror="this.style.display='none'">
+    <span id="titleText">Penta 特工：綠色發電</span>
+  </h2>
   <div class="slogan">ワクワク未来、創りたい。</div>
 
   <div id="loginArea">
@@ -87,12 +102,47 @@
   </div>
 
   <script>
-    // 中英雙語字典（中文用「Penta 特工」，英文用「Agent Penta」）
+    // 自動去除圖片外圍白底，保留狗仔內部白色肚腩同眼白
+    function removeOuterWhite(imgEl) {
+      if (imgEl.dataset.cleaned) return;
+      const nw = imgEl.naturalWidth, nh = imgEl.naturalHeight;
+      if (!nw || !nh) return;
+      const scale = Math.min(1, 240 / Math.max(nw, nh));
+      const w = Math.round(nw * scale), h = Math.round(nh * scale);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(imgEl, 0, 0, w, h);
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      const visited = new Uint8Array(w * h);
+      const stack = [];
+      const isBg = (i) => d[i + 3] === 0 || (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235);
+      const push = (x, y) => {
+        if (x < 0 || x >= w || y < 0 || y >= h) return;
+        const p = y * w + x;
+        if (visited[p]) return;
+        visited[p] = 1;
+        if (isBg(p * 4)) stack.push(p);
+      };
+      for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+      for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+      while (stack.length) {
+        const p = stack.pop();
+        d[p * 4 + 3] = 0;
+        const x = p % w, y = (p - x) / w;
+        push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1);
+      }
+      ctx.putImageData(imgData, 0, 0);
+      imgEl.dataset.cleaned = '1';
+      imgEl.src = c.toDataURL('image/png');
+    }
+
     const I18N = {
       zh: {
         toggleBtn: 'EN',
         pageTitle: 'Penta 特工：綠色發電',
-        title: '🐶 Penta 特工：綠色發電',
+        title: 'Penta 特工：綠色發電',
         promptName: '輸入你個名 / 部門：',
         placeholder: '例如：Peter (IT)',
         joinBtn: '加入並開啟搖一搖',
@@ -111,7 +161,7 @@
       en: {
         toggleBtn: '中文',
         pageTitle: 'Agent Penta: Shake for Green Power',
-        title: '🐶 Agent Penta: Green Power',
+        title: 'Agent Penta: Green Power',
         promptName: 'Enter your Name / Dept:',
         placeholder: 'e.g. Peter (IT)',
         joinBtn: 'Join & Enable Shake',
@@ -129,7 +179,6 @@
       }
     };
 
-    // 預設語言：優先讀上次揀過嘅，否則如果手機系統唔係中文（例如英文/日文），自動出英文版
     let lang = localStorage.getItem('penta_lang') ||
       ((navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en');
     let currentStatusKey = 'stWait';
@@ -174,7 +223,6 @@
 
     const socket = io({ transports: ['websocket'] });
 
-    // 夜晚城市背景：自己分數越高，越多窗著燈（300 分全著）
     const cityWins = [];
     (function buildCity() {
       const heights = [64, 96, 54, 112, 74, 90, 60, 104];
