@@ -23,16 +23,19 @@
 
     #gameArea { display: none; margin-top: 10px; width: 100%; }
     h2.title-row {
-      margin: 18px 0 2px;
-      font-size: clamp(1.2rem, 4dvh, 1.7rem);
+      margin: 38px 0 4px; /* 往下移少少，完美避開左上「中文」掣同右上月亮 */
+      font-size: clamp(1.05rem, 4.6vw, 1.45rem); /* 跟螢幕闊度自動縮放，唔怕爆行 */
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
+      width: 100%;
+      white-space: nowrap; /* 強制一行顯示 */
     }
     .title-icon {
-      height: clamp(44px, 7.2dvh, 58px);
+      height: clamp(36px, 10vw, 48px); /* 狗仔跟住螢幕闊度微調比例 */
       width: auto;
+      flex-shrink: 0;
       filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.5));
     }
     .score { font-size: clamp(2.6rem, 11dvh, 4.5rem); font-weight: bold; margin: 4px 0; color: #ffeb3b; display: inline-block; }
