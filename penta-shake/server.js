@@ -156,7 +156,7 @@ io.on('connection', (socket) => {
     player.score = Math.min(player.score + add, maxAllowedScore);
   });
 
-  // 大螢幕：開始遊戲（需驗證 PIN），先倒數 3、2、1 先正式計時
+  // 大螢幕：開始遊戲（需驗證 PIN），先倒數 5、4、3、2、1 先正式計時
   socket.on('start_game', (pin) => {
     if (pin !== ADMIN_PIN) return socket.emit('auth_error', AUTH_ERR_MSG);
     if (gameState === 'playing' || gameState === 'countdown') return;
@@ -167,7 +167,7 @@ io.on('connection', (socket) => {
     Object.values(players).forEach((p) => { p.score = 0; });
     emitLeaderboard('leaderboard');
 
-    let count = 3;
+    let count = 5;
     io.emit('countdown', count);
     countdownInterval = setInterval(() => {
       count -= 1;
