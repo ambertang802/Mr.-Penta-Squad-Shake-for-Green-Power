@@ -23,7 +23,11 @@ app.get('/mr-penta.png', (req, res) => {
   res.sendFile(path.join(__dirname, 'mr-penta.png'));
 });
 app.get('/mr-penta-sit.png', (req, res) => {
-  res.sendFile(path.join(__dirname, 'mr-penta-sit.png'));
+  const sit = path.join(__dirname, 'mr-penta-sit.png');
+  res.sendFile(require('fs').existsSync(sit) ? sit : path.join(__dirname, 'mr-penta.png'));
+});
+app.get('/shake.mp4', (req, res) => {
+  res.sendFile(path.join(__dirname, 'shake.mp4'));
 });
 
 // 主網址入口（中英雙語對照）
@@ -40,12 +44,12 @@ app.get('/', (req, res) => {
       <h2 style="margin-bottom:6px;">⚡ Penta 特工：綠色發電大賽 ⚡</h2>
       <div style="color:#ffeb3b;font-weight:bold;margin-bottom:32px;letter-spacing:0.05em;">Agent Penta: Shake for Green Power</div>
       <p>
-        <a href="/screen.html" style="display:inline-block;padding:15px 28px;background:#2e7d32;color:#fff;text-decoration:none;border-radius:10px;font-weight:bold;margin:8px;min-width:230px;">
+        <a href="/screen.html" style="display:inline-block;padding:15px 28px;background:#2e7d32;color:#fff;text-decoration:none;border-radius:10px;font-weight:bold;margin:8px;min-width:230px;box-sizing:border-box;">
           🖥️ 開啟大螢幕<br><span style="font-size:0.9rem;font-weight:normal;">Open Big Screen</span>
         </a>
       </p>
       <p>
-        <a href="/play.html" style="display:inline-block;padding:15px 28px;background:#ffca28;color:#333;text-decoration:none;border-radius:10px;font-weight:bold;margin:8px;min-width:230px;">
+        <a href="/play.html" style="display:inline-block;padding:15px 28px;background:#ffca28;color:#333;text-decoration:none;border-radius:10px;font-weight:bold;margin:8px;min-width:230px;box-sizing:border-box;">
           📱 進入手機版<br><span style="font-size:0.9rem;font-weight:normal;">Join on Mobile</span>
         </a>
       </p>
@@ -111,7 +115,7 @@ io.on('connection', (socket) => {
       gameState,
       timeLeft,
       playerCount: getPlayerCount(),
-      leaderboard: { top: getTopPlayers(), total: getTotalScore(), target: getTotalTarget() }
+      leaderboard: { top: gameState === 'finished' ? getTopPlayers(Infinity) : getTopPlayers(), total: getTotalScore(), target: getTotalTarget() }
     });
   });
 
@@ -218,7 +222,7 @@ io.on('connection', (socket) => {
       gameState,
       timeLeft,
       playerCount: getPlayerCount(),
-      leaderboard: { top: [], total: 0, target: getTotalTarget() }
+      leaderboard: { top: getTopPlayers(), total: 0, target: getTotalTarget() }
     });
   });
 
