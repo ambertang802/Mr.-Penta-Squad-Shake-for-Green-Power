@@ -16,15 +16,17 @@
     .win { height: 11px; border-radius: 2px; background: #24344d; transition: background 0.4s, box-shadow 0.4s; }
     .win.lit { background: #ffeb3b; box-shadow: 0 0 9px #ffeb3b; }
     h1, .subtitle, .top-bar, .total-wrap, .board { position: relative; z-index: 2; }
-    h1 { font-size: 2.35rem; margin: 4px 0 2px; }
-    .subtitle { font-size: 1.15rem; color: #ffeb3b; letter-spacing: 0.06em; margin-bottom: 12px; font-weight: 600; opacity: 0.95; }
+    h1 { font-size: clamp(1.4rem, 3.2vw, 2.35rem); margin: 4px 0 2px; white-space: nowrap; text-align: center; }
+    .subtitle { white-space: nowrap; text-align: center; font-size: clamp(0.85rem, 1.6vw, 1.15rem); color: #ffeb3b; letter-spacing: 0.06em; margin-bottom: 12px; font-weight: 600; opacity: 0.95; }
     .top-bar { display: flex; justify-content: center; align-items: center; gap: 36px; margin-bottom: 14px; }
     .qr-box { display: flex; flex-direction: column; align-items: center; gap: 6px; }
     #qrcode { background: #fff; padding: 12px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
     .qr-caption { font-size: 0.85rem; color: #c8e6c9; letter-spacing: 0.03em; }
-    .stats { font-size: 1.35rem; text-align: left; }
+    .stats { font-size: 1.35rem; text-align: left; white-space: nowrap; }
+    .stats-actions { display: flex; flex-wrap: nowrap; gap: 6px; }
+    .stats-actions button { white-space: nowrap; margin: 3px 0; }
     .stats .en-sub { font-size: 0.95rem; color: #c8e6c9; font-weight: normal; margin-left: 4px; }
-    .timer { font-size: 3.8rem; font-weight: bold; color: #e65100; line-height: 1.1; margin: 4px 0; }
+    .timer { white-space: nowrap; font-size: 3.8rem; font-weight: bold; color: #e65100; line-height: 1.1; margin: 4px 0; }
     .timer.urgent { color: #c62828; animation: urgentFlash 0.5s infinite alternate; }
     @keyframes urgentFlash {
       from { opacity: 1; transform: scale(1); }
@@ -35,8 +37,8 @@
     .btn-reset { background: #757575; color: white; }
     .btn-clear { background: #c62828; color: white; font-size: 0.9rem; }
     .pin-input { padding: 7px 8px; width: 95px; border-radius: 6px; border: 1px solid #aaa; font-size: 0.95rem; margin-bottom: 4px; }
-    .total-wrap { max-width: 880px; margin: 0 auto 8px; text-align: left; }
-    .total-label { font-size: 1.2rem; font-weight: bold; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+    .total-wrap { max-width: 960px; margin: 0 auto 8px; text-align: left; }
+    .total-label { font-size: 1.2rem; font-weight: bold; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: nowrap; gap: 8px; white-space: nowrap; }
     .total-label .en-sub { font-size: 0.95rem; color: #c8e6c9; font-weight: normal; }
     .total-bar-wrap { background: rgba(255,255,255,0.22); height: 30px; border-radius: 15px; overflow: hidden; }
     .total-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #66bb6a, #ffb300); border-radius: 15px; transition: width 0.25s linear; }
@@ -55,7 +57,7 @@
       from { transform: translateY(-50%) rotate(-4deg); }
       to   { transform: translateY(-62%) rotate(4deg); }
     }
-    .score { width: 96px; flex-shrink: 0; text-align: right; font-size: 1.2rem; font-weight: bold; }
+    .score { width: 96px; flex-shrink: 0; white-space: nowrap; text-align: right; font-size: 1.2rem; font-weight: bold; }
     #countdownOverlay {
       display: none; position: fixed; inset: 0; background: rgba(27,94,32,0.92);
       z-index: 10; align-items: center; justify-content: center; flex-direction: column; color: white;
@@ -72,18 +74,19 @@
       z-index: 11; align-items: center; justify-content: center; flex-direction: column; color: white;
       padding: 24px 60px; box-sizing: border-box;
     }
-    #podiumOverlay h2 { font-size: 2.7rem; margin: 0 0 6px; }
-    #podiumOverlay .podium-sub { font-size: 1.35rem; color: #ffeb3b; margin-bottom: 26px; letter-spacing: 0.05em; font-weight: bold; }
+    #podiumOverlay h2 { font-size: clamp(1.6rem, 4vw, 2.7rem); margin: 0 0 6px; white-space: nowrap; text-align: center; width: 100%; }
+    #podiumOverlay .podium-sub { font-size: 1.35rem; color: #ffeb3b; margin-bottom: 26px; letter-spacing: 0.05em; font-weight: bold; white-space: nowrap; text-align: center; width: 100%; }
     .podium { display: flex; align-items: flex-end; justify-content: center; gap: 24px; width: 100%; max-width: 900px; margin: 0 auto; }
-    .podium-place { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 200px; }
+    .podium-place { display: flex; flex-direction: column; align-items: center; text-align: center; flex: 1 1 0; min-width: 0; max-width: 320px; }
+    .podium-place:only-child { flex: 0 1 340px; width: min(340px, 100%); margin: 0 auto; }
     .podium-medal { font-size: 4rem; }
-    .podium-name { font-size: 1.65rem; font-weight: bold; width: 100%; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .podium-name { font-size: 1.65rem; font-weight: bold; width: 100%; max-width: 320px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .podium-score { font-size: 1.4rem; color: #ffeb3b; font-weight: bold; }
-    .podium-block { background: linear-gradient(180deg, #66bb6a, #2e7d32); border-radius: 12px 12px 0 0; width: 200px; margin-top: 12px; display: flex; align-items: flex-start; justify-content: center; padding-top: 14px; font-size: 2.4rem; font-weight: bold; }
+    .podium-block { background: linear-gradient(180deg, #66bb6a, #2e7d32); border-radius: 12px 12px 0 0; width: 200px; max-width: 100%; margin: 12px auto 0; display: flex; align-items: flex-start; justify-content: center; padding-top: 14px; font-size: 2.4rem; font-weight: bold; }
     .podium-1 .podium-block { height: 190px; background: linear-gradient(180deg, #ffd54f, #ffb300); }
     .podium-2 .podium-block { height: 130px; }
     .podium-3 .podium-block { height: 90px; }
-    #podiumClose { margin-top: 32px; background: #ffca28; color: #333; font-size: 1.15rem; padding: 12px 30px; border-radius: 10px; }
+    #podiumClose { white-space: nowrap; margin: 32px auto 0; background: #ffca28; color: #333; font-size: 1.15rem; padding: 12px 30px; border-radius: 10px; }
     #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 12; display: none; }
   </style>
 </head>
@@ -105,9 +108,11 @@
       <div>
         <input id="pin" class="pin-input" type="password" placeholder="PIN (8888)" value="8888" />
       </div>
-      <button class="btn-start" onclick="sendCmd('start_game')">開始發電 Start</button>
-      <button class="btn-reset" onclick="sendCmd('reset_game')">重設 Reset</button>
-      <button class="btn-clear" onclick="if(confirm('確定清空所有已加入名單？\nClear all joined players?')) sendCmd('clear_players')">清空 Clear</button>
+      <div class="stats-actions">
+        <button class="btn-start" onclick="sendCmd('start_game')">開始發電 Start</button>
+        <button class="btn-reset" onclick="sendCmd('reset_game')">重設 Reset</button>
+        <button class="btn-clear" onclick="if(confirm('確定清空所有已加入名單？\nClear all joined players?')) sendCmd('clear_players')">清空 Clear</button>
+      </div>
     </div>
   </div>
 
@@ -141,7 +146,7 @@
   <script>
     const socket = io({ transports: ['websocket'] });
     const playUrl = window.location.origin + '/play.html';
-    new QRCode(document.getElementById('qrcode'), { text: playUrl, width: 145, height: 145 });
+    if (typeof QRCode !== 'undefined') { new QRCode(document.getElementById('qrcode'), { text: playUrl, width: 145, height: 145 }); } else { document.getElementById('qrcode').textContent = playUrl; }
 
     const DEFAULT_DURATION = 60;
     const TIME_UP_TEXT = "時間到！Time's Up!";
@@ -237,6 +242,7 @@
       setTimer(d.gameState === 'finished' ? TIME_UP_TEXT : (d.timeLeft ?? DEFAULT_DURATION) + 's');
       handleLeaderboard(d.leaderboard || []);
       if (d.gameState === 'waiting') closePodium();
+      if (d.gameState === 'finished') { const list = (d.leaderboard && d.leaderboard.top) || []; if (list.length) showPodium(list.slice(0, 3)); }
     });
     socket.on('player_count', (c) => document.getElementById('count').textContent = c);
 
