@@ -6,7 +6,7 @@
   <title>Penta 特工 | Agent Penta</title>
   <script src="/socket.io/socket.io.js"></script>
   <style>
-    * { -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
     html, body { height: 100%; overflow: hidden; }
     body { font-family: sans-serif; background: linear-gradient(#0b1e3a, #123524); height: 100dvh; box-sizing: border-box; color: white; text-align: center; padding: 14px 14px 90px; margin: 0; touch-action: none; display: flex; flex-direction: column; align-items: center; }
     input { font-size: 1.15rem; padding: 12px; border-radius: 8px; border: none; width: 84%; max-width: 310px; margin-bottom: 15px; user-select: text; -webkit-user-select: text; }
@@ -20,7 +20,9 @@
       backdrop-filter: blur(4px);
     }
 
-    #gameArea { display: none; margin-top: 8px; width: 100%; }
+    #gameArea { display: none; margin-top: 8px; width: 100%; text-align: center; }
+    #loginArea { width: 100%; max-width: 360px; margin: 0 auto; text-align: center; }
+    #loginArea input, #loginArea button { display: block; margin-left: auto; margin-right: auto; }
 
     h2.title-row {
       margin: 36px 0 4px;
@@ -32,6 +34,7 @@
       width: 100%;
       white-space: nowrap;
     }
+    #titleText { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .title-icon {
       height: clamp(36px, 10vw, 48px);
       width: auto;
@@ -51,8 +54,8 @@
       from { opacity: 1; }
       to { opacity: 0.45; }
     }
-    .howto { font-size: 0.95rem; line-height: 1.55; background: rgba(255,255,255,0.12); border-radius: 12px; padding: 10px 16px; max-width: 320px; margin: 12px auto 0; }
-    #tapBtn { margin-top: 8px; background: #4caf50; color: white; padding: 18px; border-radius: 50%; width: min(200px, 53vw, 28dvh); height: min(200px, 53vw, 28dvh); font-size: 1.15rem; line-height: 1.35; box-shadow: 0 6px 0 #2e7d32; }
+    .howto { width: calc(100% - 8px); font-size: 0.95rem; line-height: 1.55; background: rgba(255,255,255,0.12); border-radius: 12px; padding: 10px 16px; max-width: 320px; margin: 12px auto 0; }
+    #tapBtn { display: block; margin-left: auto; margin-right: auto; margin-top: 8px; background: #4caf50; color: white; padding: 18px; border-radius: 50%; width: min(200px, 53vw, 28dvh); height: min(200px, 53vw, 28dvh); font-size: 1.15rem; line-height: 1.35; box-shadow: 0 6px 0 #2e7d32; }
     #tapBtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #2e7d32; }
     #countdownOverlay {
       display: none; position: fixed; inset: 0; background: rgba(27,94,32,0.92);
@@ -63,14 +66,14 @@
       0% { transform: scale(1.6); opacity: 0.4; }
       100% { transform: scale(1); opacity: 1; }
     }
-    #countdownOverlay .ready { font-size: 1.5rem; margin-top: 10px; }
+    #countdownOverlay .ready { font-size: 1.5rem; margin-top: 10px; text-align: center; padding: 0 16px; }
     .moon { position: fixed; top: 14px; right: 18px; width: 34px; height: 34px; border-radius: 50%; background: #fff8c9; box-shadow: 0 0 20px #ffeb3b; z-index: 0; }
     .buildings { position: fixed; bottom: 0; left: 0; right: 0; display: flex; align-items: flex-end; gap: 4px; padding: 0 6px; z-index: 0; pointer-events: none; }
     .bld { background: rgba(22,40,63,0.92); flex: 1; border-radius: 4px 4px 0 0; padding: 7px 4px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
     .win { height: 8px; border-radius: 2px; background: #24344d; transition: background 0.4s, box-shadow 0.4s; }
     .win.lit { background: #ffeb3b; box-shadow: 0 0 8px #ffeb3b; }
     body > h2, .slogan, #loginArea, #gameArea { position: relative; z-index: 2; }
-    .slogan { font-size: 0.92rem; letter-spacing: 0.18em; color: #ffeb3b; margin-top: 2px; }
+    .slogan { text-align: center; width: 100%; white-space: nowrap; font-size: 0.92rem; letter-spacing: 0.18em; color: #ffeb3b; margin-top: 2px; }
   </style>
 </head>
 <body>
