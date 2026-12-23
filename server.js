@@ -138,6 +138,7 @@ io.on('connection', (socket) => {
     });
 
     io.to('screens').emit('player_count', getPlayerCount());
+    emitLeaderboard('leaderboard');
   });
 
   // 接收打包好嘅搖一搖次數（每 250ms 一包）
