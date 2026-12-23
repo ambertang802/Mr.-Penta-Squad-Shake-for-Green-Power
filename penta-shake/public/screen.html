@@ -70,13 +70,14 @@
     #podiumOverlay {
       display: none; position: fixed; inset: 0; background: rgba(27,94,32,0.95);
       z-index: 11; align-items: center; justify-content: center; flex-direction: column; color: white;
+      padding: 24px 60px; box-sizing: border-box;
     }
     #podiumOverlay h2 { font-size: 2.7rem; margin: 0 0 6px; }
     #podiumOverlay .podium-sub { font-size: 1.35rem; color: #ffeb3b; margin-bottom: 26px; letter-spacing: 0.05em; font-weight: bold; }
-    .podium { display: flex; align-items: flex-end; gap: 24px; }
-    .podium-place { text-align: center; }
+    .podium { display: flex; align-items: flex-end; justify-content: center; gap: 24px; width: 100%; max-width: 900px; margin: 0 auto; }
+    .podium-place { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 200px; }
     .podium-medal { font-size: 4rem; }
-    .podium-name { font-size: 1.65rem; font-weight: bold; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .podium-name { font-size: 1.65rem; font-weight: bold; width: 100%; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .podium-score { font-size: 1.4rem; color: #ffeb3b; font-weight: bold; }
     .podium-block { background: linear-gradient(180deg, #66bb6a, #2e7d32); border-radius: 12px 12px 0 0; width: 200px; margin-top: 12px; display: flex; align-items: flex-start; justify-content: center; padding-top: 14px; font-size: 2.4rem; font-weight: bold; }
     .podium-1 .podium-block { height: 190px; background: linear-gradient(180deg, #ffd54f, #ffb300); }
@@ -144,6 +145,7 @@
 
     const DEFAULT_DURATION = 60;
     const TIME_UP_TEXT = "時間到！Time's Up!";
+    let showAllFinal = false;
 
     const cityWins = [];
     (function buildCity() {
@@ -230,6 +232,7 @@
     }
 
     socket.on('state_update', (d) => {
+      showAllFinal = d.gameState === 'finished';
       document.getElementById('count').textContent = d.playerCount;
       setTimer(d.gameState === 'finished' ? TIME_UP_TEXT : (d.timeLeft ?? DEFAULT_DURATION) + 's');
       handleLeaderboard(d.leaderboard || []);
@@ -238,6 +241,7 @@
     socket.on('player_count', (c) => document.getElementById('count').textContent = c);
 
     socket.on('countdown', (n) => {
+      showAllFinal = false;
       closePodium();
       const overlay = document.getElementById('countdownOverlay');
       const num = document.getElementById('countdownNum');
@@ -248,12 +252,16 @@
       num.style.animation = '';
     });
     socket.on('game_started', (d) => {
+      showAllFinal = false;
       document.getElementById('countdownOverlay').style.display = 'none';
       setTimer(((d && d.timeLeft) ?? DEFAULT_DURATION) + 's', false);
     });
 
     socket.on('timer', (t) => setTimer(t + 's', t <= 5 && t > 0));
-    socket.on('leaderboard', handleLeaderboard);
+    socket.on('leaderboard', (d) => {
+      if (showAllFinal) return;
+      handleLeaderboard(d);
+    });
 
     socket.on('game_over', () => {
       document.getElementById('countdownOverlay').style.display = 'none';
@@ -261,12 +269,14 @@
     });
 
     socket.on('game_reset', () => {
+      showAllFinal = false;
       closePodium();
       setTimer(DEFAULT_DURATION + 's', false);
       renderBoard([]);
     });
 
     socket.on('force_rejoin', () => {
+      showAllFinal = false;
       closePodium();
       document.getElementById('count').textContent = '0';
       setTimer(DEFAULT_DURATION + 's', false);
@@ -274,7 +284,9 @@
     });
 
     socket.on('final_leaderboard', (d) => {
+      showAllFinal = true;
       handleLeaderboard(d);
+      document.getElementById('board').scrollTop = 0;
       setTimer(TIME_UP_TEXT);
       const list = Array.isArray(d) ? d : (d.top || []);
       showPodium(list.slice(0, 3));
