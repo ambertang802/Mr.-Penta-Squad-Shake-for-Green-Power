@@ -8,50 +8,53 @@
   <style>
     * { -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
     html, body { height: 100%; overflow: hidden; }
-    body { font-family: sans-serif; background: linear-gradient(#0b1e3a, #123524); height: 100dvh; box-sizing: border-box; color: white; text-align: center; padding: 18px 20px 90px; margin: 0; touch-action: none; display: flex; flex-direction: column; align-items: center; }
-    input { font-size: 1.2rem; padding: 12px; border-radius: 8px; border: none; width: 80%; max-width: 300px; margin-bottom: 15px; user-select: text; -webkit-user-select: text; }
+    body { font-family: sans-serif; background: linear-gradient(#0b1e3a, #123524); height: 100dvh; box-sizing: border-box; color: white; text-align: center; padding: 14px 14px 90px; margin: 0; touch-action: none; display: flex; flex-direction: column; align-items: center; }
+    input { font-size: 1.15rem; padding: 12px; border-radius: 8px; border: none; width: 84%; max-width: 310px; margin-bottom: 15px; user-select: text; -webkit-user-select: text; }
     button { font-size: 1.25rem; padding: 15px 26px; border-radius: 12px; border: none; background: #ffca28; color: #333; font-weight: bold; width: 85%; max-width: 320px; touch-action: manipulation; cursor: pointer; }
 
     /* 左上角語言切換掣 */
     .lang-btn {
-      position: fixed; top: 16px; left: 16px; z-index: 5;
-      width: auto; max-width: none; padding: 6px 12px; font-size: 0.85rem;
+      position: fixed; top: 14px; left: 14px; z-index: 5;
+      width: auto; max-width: none; padding: 5px 12px; font-size: 0.85rem;
       border-radius: 20px; background: rgba(255, 255, 255, 0.16);
       color: #fff; border: 1px solid rgba(255, 255, 255, 0.35);
       backdrop-filter: blur(4px);
     }
 
-    #gameArea { display: none; margin-top: 10px; width: 100%; }
+    #gameArea { display: none; margin-top: 8px; width: 100%; }
+
+    /* 標題自動跟螢幕闊度縮放 + 強制單行 + 避開頂部按鈕與月亮 */
     h2.title-row {
-      margin: 38px 0 4px; /* 往下移少少，完美避開左上「中文」掣同右上月亮 */
-      font-size: clamp(1.05rem, 4.6vw, 1.45rem); /* 跟螢幕闊度自動縮放，唔怕爆行 */
+      margin: 36px 0 4px;
+      font-size: clamp(1.05rem, 4.6vw, 1.45rem);
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       width: 100%;
-      white-space: nowrap; /* 強制一行顯示 */
+      white-space: nowrap;
     }
     .title-icon {
-      height: clamp(36px, 10vw, 48px); /* 狗仔跟住螢幕闊度微調比例 */
+      height: clamp(36px, 10vw, 48px);
       width: auto;
       flex-shrink: 0;
       filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.5));
     }
+
     .score { font-size: clamp(2.6rem, 11dvh, 4.5rem); font-weight: bold; margin: 4px 0; color: #ffeb3b; display: inline-block; }
     .score.pop { animation: scorePop 0.15s ease-out; }
     @keyframes scorePop {
       0% { transform: scale(1.25); }
       100% { transform: scale(1); }
     }
-    .status { font-size: 1.25rem; margin-bottom: 12px; }
-    .status.urgent { color: #ffeb3b; font-size: 1.5rem; font-weight: bold; animation: urgentFlash 0.5s infinite alternate; }
+    .status { font-size: clamp(1.05rem, 4.2vw, 1.25rem); margin-bottom: 10px; }
+    .status.urgent { color: #ffeb3b; font-size: clamp(1.25rem, 5vw, 1.5rem); font-weight: bold; animation: urgentFlash 0.5s infinite alternate; }
     @keyframes urgentFlash {
       from { opacity: 1; }
       to { opacity: 0.45; }
     }
     .howto { font-size: 0.95rem; line-height: 1.55; background: rgba(255,255,255,0.12); border-radius: 12px; padding: 10px 16px; max-width: 320px; margin: 12px auto 0; }
-    #tapBtn { margin-top: 8px; background: #4caf50; color: white; padding: 18px; border-radius: 50%; width: min(205px, 54vw, 29dvh); height: min(205px, 54vw, 29dvh); font-size: 1.2rem; line-height: 1.35; box-shadow: 0 6px 0 #2e7d32; }
+    #tapBtn { margin-top: 8px; background: #4caf50; color: white; padding: 18px; border-radius: 50%; width: min(200px, 53vw, 28dvh); height: min(200px, 53vw, 28dvh); font-size: 1.15rem; line-height: 1.35; box-shadow: 0 6px 0 #2e7d32; }
     #tapBtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #2e7d32; }
     #countdownOverlay {
       display: none; position: fixed; inset: 0; background: rgba(27,94,32,0.92);
@@ -63,13 +66,13 @@
       100% { transform: scale(1); opacity: 1; }
     }
     #countdownOverlay .ready { font-size: 1.5rem; margin-top: 10px; }
-    .moon { position: fixed; top: 18px; right: 22px; width: 40px; height: 40px; border-radius: 50%; background: #fff8c9; box-shadow: 0 0 22px #ffeb3b; z-index: 0; }
+    .moon { position: fixed; top: 14px; right: 18px; width: 34px; height: 34px; border-radius: 50%; background: #fff8c9; box-shadow: 0 0 20px #ffeb3b; z-index: 0; }
     .buildings { position: fixed; bottom: 0; left: 0; right: 0; display: flex; align-items: flex-end; gap: 4px; padding: 0 6px; z-index: 0; pointer-events: none; }
     .bld { background: rgba(22,40,63,0.92); flex: 1; border-radius: 4px 4px 0 0; padding: 7px 4px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
     .win { height: 8px; border-radius: 2px; background: #24344d; transition: background 0.4s, box-shadow 0.4s; }
     .win.lit { background: #ffeb3b; box-shadow: 0 0 8px #ffeb3b; }
     body > h2, .slogan, #loginArea, #gameArea { position: relative; z-index: 2; }
-    .slogan { font-size: 0.95rem; letter-spacing: 0.2em; color: #ffeb3b; margin-top: 4px; }
+    .slogan { font-size: 0.92rem; letter-spacing: 0.18em; color: #ffeb3b; margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -83,8 +86,8 @@
   <div class="slogan">ワクワク未来、創りたい。</div>
 
   <div id="loginArea">
-    <p id="promptName">輸入你個名 / 部門：</p>
-    <input id="nameInput" type="text" placeholder="例如：Peter (IT)" maxlength="12" />
+    <p id="promptName">輸入你個名 / 地盤：</p>
+    <input id="nameInput" type="text" placeholder="例如：Chan Tai Man (HO)" maxlength="24" />
     <br>
     <button id="joinBtn" onclick="joinGame()">加入並開啟搖一搖</button>
   </div>
@@ -105,7 +108,6 @@
   </div>
 
   <script>
-    // 自動去除圖片外圍白底，保留狗仔內部白色肚腩同眼白
     function removeOuterWhite(imgEl) {
       if (imgEl.dataset.cleaned) return;
       const nw = imgEl.naturalWidth, nh = imgEl.naturalHeight;
@@ -146,8 +148,8 @@
         toggleBtn: 'EN',
         pageTitle: 'Penta 特工：綠色發電',
         title: 'Penta 特工：綠色發電',
-        promptName: '輸入你個名 / 部門：',
-        placeholder: '例如：Peter (IT)',
+        promptName: '輸入你個名 / 地盤：',
+        placeholder: '例如：Chan Tai Man (HO)',
         joinBtn: '加入並開啟搖一搖',
         shakeHint: '📱 開始後用力搖動手機！',
         tapBtn: '感應唔到？<br>狂撳發電⚡',
@@ -165,8 +167,8 @@
         toggleBtn: '中文',
         pageTitle: 'Agent Penta: Shake for Green Power',
         title: 'Agent Penta: Green Power',
-        promptName: 'Enter your Name / Dept:',
-        placeholder: 'e.g. Peter (IT)',
+        promptName: 'Enter your Name / Site:',
+        placeholder: 'e.g. Chan Tai Man (HO)',
         joinBtn: 'Join & Enable Shake',
         shakeHint: '📱 Shake your phone hard when it starts!',
         tapBtn: 'No sensor?<br>Tap Fast! ⚡',
