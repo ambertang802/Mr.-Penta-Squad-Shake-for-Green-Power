@@ -119,7 +119,7 @@ io.on('connection', (socket) => {
   socket.on('join', ({ playerId, name } = {}) => {
     if (!playerId || typeof playerId !== 'string') return;
     const pid = playerId.slice(0, 64);
-    const cleanName = String(name || '特工 Agent').trim().slice(0, 12) || '特工 Agent';
+    const cleanName = String(name || '特工 Agent').trim().slice(0, 24) || '特工 Agent';
 
     if (!players[pid]) {
       players[pid] = { id: pid, name: cleanName, score: 0 };
